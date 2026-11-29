@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>وصلة لصنّاع المحتوى</title>
+<meta name="description" content="وصلة: اعرف لماذا انتشر فيديوك على يوتيوب ولماذا لم ينتشر الآخر — تحليل يومي بالأسباب وتنبيه فوري عند الانطلاق. يعمل على جهازك.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f766e'/><path d='M9 16h14M16 9v14' stroke='white' stroke-width='3' stroke-linecap='round'/></svg>">
+<style>
+  /* ===== Settings: the public repo that holds the downloads (the release workflow fills this in). ===== */
+  :root {
+    --bg: #f6f7f9; --panel: #fff; --ink: #14181f; --muted: #5b6573; --line: #e3e6eb;
+    --brand: #0f766e; --brand-ink: #fff; --brand-soft: #e6f4f2; --code-bg: #0f1720; --code-ink: #e6edf3;
+    --ok: #15803d; --warn-soft: #fff7ed; --radius: 14px;
+    font-family: "IBM Plex Sans Arabic", "Segoe UI", system-ui, -apple-system, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1116; --panel: #161b22; --ink: #e6e9ee; --muted: #9aa4b2; --line: #2a313c;
+      --brand: #2dd4bf; --brand-ink: #062b27; --brand-soft: #0f2a28; --code-bg: #0a0d12; --ok: #4ade80; --warn-soft: #2b2112;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 16px; }
+  a { color: var(--brand); }
+  .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px; }
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 20px; }
+  .logo i { width: 30px; height: 30px; border-radius: 8px; background: var(--brand); position: relative; }
+  .logo i::after { content: "+"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--brand-ink); font-style: normal; font-weight: 800; }
+  .ghost { background: none; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+
+  .hero { text-align: center; padding: 36px 0 18px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 42px); line-height: 1.25; margin: 0 0 12px; }
+  .hero p { color: var(--muted); font-size: 18px; margin: 0 auto; max-width: 620px; }
+
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+  .install { margin: 26px 0; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs button { font: inherit; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 999px; padding: 7px 16px; cursor: pointer; }
+  .tabs button[aria-selected="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+  .detected { font-size: 13px; color: var(--muted); margin: 0 0 14px; }
+
+  ol.steps { list-style: none; counter-reset: s; padding: 0; margin: 0; display: grid; gap: 18px; }
+  ol.steps > li { counter-increment: s; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; }
+  ol.steps > li::before { content: counter(s); width: 34px; height: 34px; border-radius: 50%; background: var(--brand-soft); color: var(--brand); display: grid; place-items: center; font-weight: 700; }
+  .step-title { font-weight: 600; }
+  .step-help { color: var(--muted); font-size: 14px; }
+  kbd { font-family: inherit; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 6px; padding: 0 6px; font-size: 13px; background: var(--bg); }
+
+  .cmd { position: relative; margin-top: 8px; background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 14px 14px 96px; direction: ltr; text-align: left; }
+  .cmd code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 14px; white-space: pre-wrap; word-break: break-all; display: block; }
+  .copy { position: absolute; top: 8px; left: 8px; font: inherit; font-size: 13px; font-weight: 600; border: 0; border-radius: 7px; padding: 6px 12px; background: var(--brand); color: var(--brand-ink); cursor: pointer; min-width: 76px; }
+  .copy.done { background: var(--ok); color: #fff; }
+  .note { background: var(--warn-soft); border-radius: 10px; padding: 10px 12px; font-size: 14px; margin-top: 16px; }
+
+  .mobile { text-align: center; border-bottom: 1px solid var(--line); padding-bottom: 18px; margin-bottom: 18px; }
+  .mobile .big { font-size: 40px; }
+
+  h2 { font-size: 22px; margin: 40px 0 14px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .features .card { padding: 18px; }
+  .features h3 { margin: 0 0 6px; font-size: 16px; }
+  .features p { margin: 0; color: var(--muted); font-size: 14px; }
+
+  details { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 0 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; padding: 14px 0; font-weight: 600; }
+  details[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+  details > div { padding-bottom: 14px; color: var(--muted); font-size: 15px; }
+  details .cmd { padding-left: 14px; }
+  .direct { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .direct a { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; text-decoration: none; font-size: 14px; }
+
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0; }
+  button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 560px) {
+    .cmd { padding: 52px 12px 12px; }
+    .copy { top: 8px; left: 8px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><i aria-hidden="true"></i><span data-t="name"></span></div>
+    <button class="ghost" id="lang" type="button"></button>
+  </header>
+
+  <section class="hero">
+    <h1 data-t="h1"></h1>
+    <p data-t="sub"></p>
+  </section>
+
+  <section class="card install" aria-labelledby="install-title">
+    <h2 id="install-title" style="margin-top:0" data-t="installTitle"></h2>
+    <div id="mobileBox" class="mobile" hidden>
+      <div class="big" aria-hidden="true">💻</div>
+      <p data-t="mobile"></p>
+      <button class="copy" id="copyLink" type="button" style="position:static"></button>
+    </div>
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <p class="detected" id="detected"></p>
+
+    <div id="desktop">
+      <ol class="steps">
+        <li><div><div class="step-title" id="s1"></div><div class="step-help" id="s1h"></div></div></li>
+        <li><div><div class="step-title" data-t="s2"></div>
+          <div class="cmd"><button class="copy" id="copy" type="button"></button><code id="cmd"></code></div></div></li>
+        <li><div><div class="step-title" data-t="s3"></div><div class="step-help" data-t="s3h"></div></div></li>
+      </ol>
+      <div class="note" data-t="why"></div>
+    </div>
+
+  </section>
+
+  <h2 data-t="featTitle"></h2>
+  <div class="features" id="features"></div>
+
+  <h2 data-t="faqTitle"></h2>
+  <div id="faq"></div>
+
+  <footer><span data-t="footer"></span> · <a href="privacy.html" id="privacyLink">Privacy</a></footer>
+</div>
+
+<script>
+// ===== The public repository that hosts the releases. The release workflow replaces this value. =====
+const REPO = 'Mostafa7076/wasla-download';
+// Optional short address (e.g. your broker: https://wasla-broker.you.workers.dev) — leave '' to use GitHub directly.
+const SHORT = '';
+
+const BASE = `https://github.com/${REPO}/releases/latest/download`;
+const sh = `${SHORT || BASE}/install.sh`;
+const ps = `${SHORT || BASE}/install.ps1`;
+const CMD = {
+  mac: `curl -fsSL ${sh} | sh`,
+  linux: `curl -fsSL ${sh} | sh`,
+  windows: `irm ${ps} | iex`,
+};
+const UNINSTALL = {
+  mac: '~/.local/bin/wasla stop; rm -rf ~/Applications/Wasla.app ~/.local/bin/wasla',
+  linux: '~/.local/bin/wasla stop; rm -f ~/.local/bin/wasla ~/.local/share/applications/wasla.desktop',
+  windows: '& "$env:LOCALAPPDATA\\Programs\\Wasla\\wasla.exe" stop; Remove-Item -Recurse "$env:LOCALAPPDATA\\Programs\\Wasla"',
+};
+const DIRECT = [['Windows', 'wasla-windows-x64.exe'], ['Mac (Apple Silicon)', 'wasla-macos-arm64'], ['Mac (Intel)', 'wasla-macos-x64'], ['Linux', 'wasla-linux-x64']];
+
+const T = {
+  ar: {
+    name: 'وصلة', lang: 'English', h1: 'اعرف لماذا انتشر فيديوك على يوتيوب — ولماذا لم ينتشر الآخر',
+    sub: 'وصلة تحلّل قناتك كل يوم وتقول لك السبب بالأرقام، مقارنةً بقناتك أنت لا بنصائح عامة — وتنبّهك على تيليغرام في اللحظة التي يبدأ فيها فيديو بالانطلاق. تعمل على جهازك، ومجانية للبداية.',
+    installTitle: 'التثبيت — دقيقة واحدة', tabs: { mac: 'Mac', windows: 'Windows', linux: 'Linux' },
+    detected: (os) => `اكتشفنا أنك تستعمل ${os}. ليس صحيحًا؟ اختر من الأعلى.`,
+    s1: { mac: 'افتح تطبيق «Terminal»', windows: 'افتح «PowerShell»', linux: 'افتح «Terminal»' },
+    s1h: { mac: 'اضغط ⌘ + مسافة، اكتب Terminal، ثم Enter.', windows: 'اضغط زر ابدأ، اكتب PowerShell، ثم Enter. (لا تحتاج صلاحيات المدير)', linux: 'عادةً Ctrl + Alt + T.' },
+    s2: 'انسخ هذا السطر والصقه، ثم اضغط Enter', s3: 'تفتح وصلة في متصفحك تلقائيًا',
+    s3h: 'وستجدها بعد ذلك بين تطبيقاتك باسم «Wasla». للتحديث لاحقًا: نفس الأمر.',
+    why: '🔒 لماذا أمر وليس زر تحميل؟ لأن الملفات المنزّلة من المتصفح تُظهر تحذيرات مخيفة من النظام. هذا الأمر ينزّل نفس الملف الرسمي ويثبّته مباشرة، بدون تحذيرات وبدون صلاحيات مدير.',
+    copy: 'نسخ', copied: '✓ تم النسخ', copyLink: 'انسخ رابط هذه الصفحة',
+    mobile: 'وصلة تعمل على الكمبيوتر (Windows أو Mac أو Linux). افتح هذه الصفحة من جهازك.',
+    featTitle: 'ماذا ستعرف عن قناتك؟',
+    features: [
+      ['📊 السبب، لا الأرقام فقط', '«المشاهدون أكملوا 61% من الفيديو مقابل 40% في قناتك» — كل سبب معه الدليل ودرجة الثقة. وإن لم يوجد سبب واضح، نقولها بصراحة.'],
+      ['🚀 تنبيه لحظة الانطلاق', 'عندما يسبق فيديو مستواك المعتاد بضعفين أو أكثر، يصلك تنبيه على تيليغرام مع ما تفعله الآن لتستفيد من الزخم.'],
+      ['📈 مقارنة بقناتك أنت', 'كل فيديو يُقارن بمستوى قناتك المعتاد في نفس العمر — لا بقنوات أخرى ولا بأرقام عامة.'],
+      ['🕒 أفضل وقت للنشر', 'من بيانات جمهورك الفعلية: أي يوم وأي وقت تنجح فيه فيديوهاتك أكثر.'],
+      ['✏️ عدّل بأمان', 'غيّر العنوان والوصف من وصلة: ترى «قبل / بعد» قبل التنفيذ، وتتراجع بضغطة إن أردت.'],
+      ['🔒 بياناتك عندك', 'تعمل على جهازك. لا نخزّن قناتك ولا كلمات مرورك على أي خادم.'],
+    ],
+    faqTitle: 'أسئلة شائعة',
+    faq: [
+      ['هل الأمر آمن؟', () => [txt('الأمر ينزّل سكربت التثبيت الرسمي من صفحة الإصدارات ويشغّله. يمكنك قراءته قبل التشغيل: '), link(sh), txt(' و '), link(ps)]],
+      ['أين تُحفظ بياناتي؟', () => [txt('على جهازك فقط: Mac في ~/Library/Application Support/Wasla، Windows في %APPDATA%\\Wasla، Linux في ~/.local/share/wasla. التوكنات مشفّرة.')]],
+      ['هل يجب أن يبقى الجهاز مفتوحًا؟', () => [txt('للتحليلات اليومية والتنبيهات الفورية نعم. فعّل «شغّل وصلة تلقائيًا عند تشغيل الجهاز» من داخل التطبيق.')]],
+      ['كيف أحذف وصلة؟', () => [txt('الصق هذا في نفس المكان (Terminal أو PowerShell). بياناتك تبقى في مجلد البيانات حتى تحذفه بنفسك:'), cmdBox(UNINSTALL[state.os])]],
+      ['كيف أربط وصلة بـ Claude؟', () => [txt('Claude Desktop: نزّل الإضافة وافتحها، فيسألك Claude «تثبيت»: '), el('a', { href: `${BASE}/wasla.mcpb` }, 'wasla.mcpb'), txt(' — Claude Code: الصق هذا في Terminal:'), cmdBox(`claude plugin marketplace add ${REPO} && claude plugin install wasla@wasla`)]],
+      ['أريد تحميل الملف مباشرة', () => [txt('ممكن، لكن النظام سيُظهر تحذيرًا لأنه نُزّل من المتصفح. على Mac: إعدادات النظام ← الخصوصية والأمان ← «فتح على أي حال». على Windows: «مزيد من المعلومات» ← «التشغيل على أي حال».'), directLinks()]],
+    ],
+    footer: 'وصلة — كل شيء بموافقتك.',
+    os: { mac: 'Mac', windows: 'Windows', linux: 'Linux' },
+  },
+  en: {
+    name: 'Wasla', lang: 'العربية', h1: 'Find out why your YouTube video took off — and why the other didn’t',
+    sub: 'Wasla analyzes your channel every day and tells you why, in numbers, against your own channel instead of generic tips — and pings you on Telegram the moment a video starts taking off. Runs on your computer, free to start.',
+    installTitle: 'Install — takes a minute', tabs: { mac: 'Mac', windows: 'Windows', linux: 'Linux' },
+    detected: (os) => `Looks like you’re on ${os}. Not right? Pick above.`,
+    s1: { mac: 'Open the “Terminal” app', windows: 'Open “PowerShell”', linux: 'Open a terminal' },
+    s1h: { mac: 'Press ⌘ + Space, type Terminal, press Enter.', windows: 'Press Start, type PowerShell, press Enter. (No admin needed.)', linux: 'Usually Ctrl + Alt + T.' },
+    s2: 'Copy this line, paste it and press Enter', s3: 'Wasla opens in your browser',
+    s3h: 'Afterwards you’ll find “Wasla” with your apps. To update later: same command.',
+    why: '🔒 Why a command instead of a download button? Files downloaded through a browser trigger scary system warnings. This command fetches the same official file and installs it directly — no warnings, no admin rights.',
+    copy: 'Copy', copied: '✓ Copied', copyLink: 'Copy this page’s link',
+    mobile: 'Wasla runs on a computer (Windows, Mac or Linux). Open this page on your computer.',
+    featTitle: 'What you’ll learn about your channel',
+    features: [
+      ['📊 The why, not just numbers', '“Viewers watched 61% of it vs 40% on your channel” — every reason comes with evidence and confidence. If there’s no clear cause, we say so.'],
+      ['🚀 Alert the moment it takes off', 'When a video runs 2× ahead of your usual pace, you get a Telegram alert with what to do now to ride the momentum.'],
+      ['📈 Against your own channel', 'Each video is compared with your channel’s usual level at the same age — not other channels, not generic averages.'],
+      ['🕒 Best time to post', 'From your real audience data: which day and time your videos do best.'],
+      ['✏️ Edit safely', 'Change titles and descriptions from Wasla: see before/after first, undo with one click.'],
+      ['🔒 Your data stays with you', 'Runs on your computer. We don’t store your channel or passwords on any server.'],
+    ],
+    faqTitle: 'FAQ',
+    faq: [
+      ['Is the command safe?', () => [txt('It downloads the official install script from the releases page and runs it. Read it first if you like: '), link(sh), txt(' and '), link(ps)]],
+      ['Where is my data?', () => [txt('Only on your computer: Mac ~/Library/Application Support/Wasla, Windows %APPDATA%\\Wasla, Linux ~/.local/share/wasla. Tokens are encrypted.')]],
+      ['Must the computer stay on?', () => [txt('For daily analytics and live alerts, yes. Turn on “Start Wasla when the computer starts” inside the app.')]],
+      ['How do I uninstall?', () => [txt('Paste this in the same place (Terminal or PowerShell). Your data folder stays until you delete it:'), cmdBox(UNINSTALL[state.os])]],
+      ['How do I connect Wasla to Claude?', () => [txt('Claude Desktop: download the extension and open it — Claude asks “Install”: '), el('a', { href: `${BASE}/wasla.mcpb` }, 'wasla.mcpb'), txt(' — Claude Code: paste this in a terminal:'), cmdBox(`claude plugin marketplace add ${REPO} && claude plugin install wasla@wasla`)]],
+      ['I want to download the file directly', () => [txt('You can, but the system will warn you because it came through a browser. Mac: System Settings → Privacy & Security → “Open Anyway”. Windows: “More info” → “Run anyway”.'), directLinks()]],
+    ],
+    footer: 'Wasla — everything with your approval.',
+    os: { mac: 'Mac', windows: 'Windows', linux: 'Linux' },
+  },
+};
+
+// ---------- helpers (all text via textContent) ----------
+const $ = (id) => document.getElementById(id);
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); } e.append(...kids); return e; };
+const txt = (s) => document.createTextNode(s);
+const link = (href) => el('a', { href, dir: 'ltr' }, href.replace('https://', ''));
+const copyBtn = (getText) => {
+  const b = el('button', { class: 'copy', type: 'button' }, L().copy);
+  b.addEventListener('click', () => copy(getText(), b));
+  return b;
+};
+const cmdBox = (s) => el('div', { class: 'cmd' }, copyBtn(() => s), el('code', {}, s));
+const directLinks = () => el('div', { class: 'direct' }, ...DIRECT.map(([n, f]) => el('a', { href: `${BASE}/${f}`, dir: 'ltr' }, n)));
+
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); }
+  catch { const t = el('textarea'); t.value = text; document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  btn.textContent = L().copied; btn.classList.add('done');
+  setTimeout(() => { btn.textContent = L().copy; btn.classList.remove('done'); }, 1800);
+}
+
+function detectOS() {
+  const p = (navigator.userAgentData?.platform || navigator.platform || '').toLowerCase();
+  const ua = navigator.userAgent.toLowerCase();
+  if (/android|iphone|ipad|ipod|mobile/.test(ua) && !/macintosh/.test(ua)) return 'mobile';
+  if (/iPad/.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /mac/.test(p))) return 'mobile';
+  if (/win/.test(p) || /windows/.test(ua)) return 'windows';
+  if (/mac/.test(p) || /mac os/.test(ua)) return 'mac';
+  if (/linux|x11|cros/.test(p + ua)) return 'linux';
+  return 'windows';
+}
+
+let lang = 'ar';
+try { lang = localStorage.getItem('wasla.site.lang') || ((navigator.language || '').startsWith('ar') ? 'ar' : 'en'); } catch { /* private mode */ }
+const detected = detectOS();
+const state = { os: detected === 'mobile' ? 'windows' : detected };
+const L = () => T[lang];
+
+function render() {
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = `${L().name} — ${lang === 'ar' ? 'تحميل' : 'Download'}`;
+  document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = L()[n.dataset.t]; });
+  $('lang').textContent = L().lang;
+
+  $('tabs').replaceChildren(...['mac', 'windows', 'linux'].map((os) => el('button', {
+    type: 'button', role: 'tab', 'aria-selected': String(state.os === os),
+    onclick: () => { state.os = os; render(); },
+  }, L().tabs[os])));
+  $('detected').textContent = detected !== 'mobile' ? L().detected(L().os[detected]) : '';
+
+  const mobile = detected === 'mobile';
+  $('mobileBox').hidden = !mobile;
+  $('desktop').hidden = false;
+  $('s1').textContent = L().s1[state.os];
+  $('s1h').textContent = L().s1h[state.os];
+  $('cmd').textContent = CMD[state.os];
+  $('copy').textContent = L().copy;
+  $('copy').onclick = () => copy(CMD[state.os], $('copy'));
+  $('copyLink').textContent = L().copyLink;
+  $('copyLink').onclick = () => copy(location.href, $('copyLink'));
+
+  $('features').replaceChildren(...L().features.map(([h, p]) => el('div', { class: 'card' }, el('h3', {}, h), el('p', {}, p))));
+  $('faq').replaceChildren(...L().faq.map(([q, a]) => el('details', {}, el('summary', {}, q), el('div', {}, ...a()))));
+}
+
+$('lang').addEventListener('click', () => { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('wasla.site.lang', lang); } catch { /* ignore */ } render(); });
+render();
+</script>
+</body>
+</html>
